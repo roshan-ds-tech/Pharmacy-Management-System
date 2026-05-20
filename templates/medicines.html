@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Medicines - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-success fw-bold">Manage Medicines</h2>
+    <a href="{{ url_for('add_medicine') }}" class="btn btn-success"><i class="fas fa-plus"></i> Add New Medicine</a>
+</div>
+
+<!-- Search Bar -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form action="{{ url_for('medicines') }}" method="GET" class="row gx-3 gy-2 align-items-center">
+            <div class="col-sm-9">
+                <div class="input-group">
+                    <div class="input-group-text bg-white"><i class="fas fa-search text-success"></i></div>
+                    <input type="text" class="form-control" name="search" placeholder="Search medicine by name..." value="{{ request.args.get('search', '') }}">
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <button type="submit" class="btn btn-success w-100">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Medicines Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Medicine Name</th>
+                        <th>Company</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in medicines %}
+                        
+                        <!-- Highlighting Logic -->
+                        {% set row_class = "" %}
+                        {% if med.quantity == 0 %}
+                            {% set row_class = "table-danger" %}
+                        {% elif med.quantity < 20 %}
+                            {% set row_class = "table-warning" %}
+                        {% elif med.expiry_date < today %}
+                            {% set row_class = "table-secondary text-muted text-decoration-line-through" %}
+                        {% endif %}
+                        
+                    <tr class="{{ row_class }}">
+                        <td>{{ med.medicine_id }}</td>
+                        <td class="fw-bold">{{ med.medicine_name }}</td>
+                        <td>{{ med.company }}</td>
+                        <td>{{ med.category }}</td>
+                        <td>${{ "%.2f"|format(med.price) }}</td>
+                        <td>
+                            {% if med.quantity == 0 %}
+                                <span class="badge bg-danger">Out of Stock</span>
+                            {% elif med.quantity < 20 %}
+                                <span class="badge bg-warning text-dark">{{ med.quantity }} (Low)</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ med.quantity }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if med.expiry_date < today %}
+                                <span class="text-danger fw-bold"><i class="fas fa-exclamation-circle"></i> {{ med.expiry_date }}</span>
+                            {% else %}
+                                {{ med.expiry_date }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('update_medicine', id=med.medicine_id) }}" class="btn btn-sm btn-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a href="{{ url_for('delete_medicine', id=med.medicine_id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this medicine?');" title="Delete"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No medicines found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

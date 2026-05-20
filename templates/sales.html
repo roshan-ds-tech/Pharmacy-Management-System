@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Sales History - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-success fw-bold">Sales History</h2>
+</div>
+
+<!-- Sales Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="bg-success text-white">
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Date & Time</th>
+                        <th>Bill ID</th>
+                        <th>Medicine Name</th>
+                        <th>Qty Sold</th>
+                        <th>Unit Price</th>
+                        <th>Total Price</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td>#{{ sale.sale_id }}</td>
+                        <td>{{ sale.sale_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><a href="{{ url_for('invoice', bill_id=sale.bill_id) }}" class="text-decoration-none fw-bold text-success">#{{ sale.bill_id }}</a></td>
+                        <td class="fw-bold">{{ sale.medicine.medicine_name }}</td>
+                        <td>{{ sale.quantity_sold }}</td>
+                        <td>${{ "%.2f"|format(sale.medicine.price) }}</td>
+                        <td class="fw-bold text-dark">${{ "%.2f"|format(sale.total_price) }}</td>
+                        <td>
+                            <a href="{{ url_for('invoice', bill_id=sale.bill_id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-file-invoice"></i> View Bill</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No sales history found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
