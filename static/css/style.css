@@ -10,7 +10,6 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Sidebar Styling */
 .sidebar {
     min-height: 100vh;
     background-color: white;
@@ -43,12 +42,10 @@ body {
     margin-bottom: 15px;
 }
 
-/* Main Content */
 .main-content {
     padding: 30px;
 }
 
-/* Cards */
 .dashboard-card {
     border: none;
     border-radius: 10px;
@@ -66,7 +63,6 @@ body {
     opacity: 0.8;
 }
 
-/* Tables */
 .table {
     background-color: white;
     border-radius: 10px;
@@ -83,7 +79,6 @@ body {
     background-color: #e9ecef;
 }
 
-/* Forms */
 .form-control:focus, .form-select:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
@@ -99,7 +94,6 @@ body {
     border-color: var(--secondary-color);
 }
 
-/* Login Page */
 .login-container {
     height: 100vh;
     display: flex;

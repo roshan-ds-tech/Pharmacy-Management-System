@@ -1,6 +1,4 @@
-// Main JS functionality
 
-// For Billing Page: calculate row total based on price and quantity
 function calculateRowTotal(selectElement) {
     const row = selectElement.closest('.medicine-row');
     const price = row.querySelector('.medicine-select').options[row.querySelector('.medicine-select').selectedIndex].dataset.price || 0;
@@ -26,7 +24,6 @@ function calculateGrandTotal() {
     }
 }
 
-// Add new row in billing
 document.addEventListener('DOMContentLoaded', function() {
     const addRowBtn = document.getElementById('add-medicine-row');
     if(addRowBtn) {
@@ -35,12 +32,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const firstRow = container.querySelector('.medicine-row');
             const newRow = firstRow.cloneNode(true);
             
-            // Reset values
             newRow.querySelector('.medicine-select').selectedIndex = 0;
             newRow.querySelector('.quantity-input').value = 1;
             newRow.querySelector('.item-total').textContent = '$0.00';
             
-            // Add remove button if not exists
             if(!newRow.querySelector('.remove-row')) {
                 const removeCol = document.createElement('div');
                 removeCol.className = 'col-md-2 d-flex align-items-end';
@@ -50,7 +45,6 @@ document.addEventListener('DOMContentLoaded', function() {
             
             container.appendChild(newRow);
             
-            // Attach event listener to new remove button
             newRow.querySelector('.remove-row').addEventListener('click', function() {
                 if(document.querySelectorAll('.medicine-row').length > 1) {
                     newRow.remove();
@@ -60,7 +54,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Attach remove event to existing dynamic rows (delegation)
     const container = document.getElementById('medicine-rows-container');
     if(container) {
         container.addEventListener('click', function(e) {

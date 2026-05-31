@@ -6,18 +6,18 @@ import os
 app = Flask(__name__)
 app.secret_key = 'pharmacy_secret_key_for_dbms_project'
 
-# Database Configuration
-basedir = os.path.abspath(os.path.dirname(__name__))
+basedir = os.path.abspath(os.path.dirname(__file__))
 db_dir = os.path.join(basedir, 'database')
-if not os.path.exists(db_dir):
-    os.makedirs(db_dir)
+try:
+    if not os.path.exists(db_dir):
+        os.makedirs(db_dir)
+except OSError:
+    pass
     
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(db_dir, 'pharmacy.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
-
-# --- Database Models ---
 
 class Admin(db.Model):
     __tablename__ = 'admin'
@@ -41,7 +41,6 @@ class Customer(db.Model):
     customer_name = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(20), nullable=False)
     address = db.Column(db.String(200), nullable=False)
-    # Relationship to Bills
     bills = db.relationship('Bill', backref='customer', lazy=True)
 
 class Bill(db.Model):
@@ -50,7 +49,6 @@ class Bill(db.Model):
     customer_id = db.Column(db.Integer, db.ForeignKey('customers.customer_id'), nullable=False)
     total_amount = db.Column(db.Float, nullable=False)
     bill_date = db.Column(db.DateTime, default=datetime.utcnow)
-    # Relationship to Sales
     sales = db.relationship('Sale', backref='bill', lazy=True)
 
 class Sale(db.Model):
@@ -62,38 +60,29 @@ class Sale(db.Model):
     sale_date = db.Column(db.DateTime, default=datetime.utcnow)
     bill_id = db.Column(db.Integer, db.ForeignKey('bills.bill_id'), nullable=False)
     
-    # Relationship to Medicine
     medicine = db.relationship('Medicine', backref='sales', lazy=True)
 
-
-# --- Dummy Data Initialization ---
 def init_db():
     with app.app_context():
         db.create_all()
-        # Check if admin exists
         if not Admin.query.filter_by(username='admin').first():
-            admin = Admin(username='admin', password='admin') # Plain text for beginner project
+            admin = Admin(username='admin', password='admin')
             db.session.add(admin)
             
-            # Add some dummy medicines
             m1 = Medicine(medicine_name='Paracetamol 500mg', company='GSK', category='Tablet', price=20.0, quantity=500, expiry_date=date(2027, 5, 20))
             m2 = Medicine(medicine_name='Amoxicillin 250mg', company='Pfizer', category='Capsule', price=55.0, quantity=200, expiry_date=date(2025, 12, 10))
             m3 = Medicine(medicine_name='Cough Syrup', company='Sun Pharma', category='Syrup', price=120.0, quantity=50, expiry_date=date(2026, 1, 15))
-            m4 = Medicine(medicine_name='Vitamin C', company='Cipla', category='Tablet', price=40.0, quantity=10, expiry_date=date(2026, 10, 5)) # Low stock example
-            m5 = Medicine(medicine_name='Expired Meds', company='Dummy Co', category='Tablet', price=10.0, quantity=100, expiry_date=date(2023, 1, 1)) # Expired example
+            m4 = Medicine(medicine_name='Vitamin C', company='Cipla', category='Tablet', price=40.0, quantity=10, expiry_date=date(2026, 10, 5))
+            m5 = Medicine(medicine_name='Expired Meds', company='Dummy Co', category='Tablet', price=10.0, quantity=100, expiry_date=date(2023, 1, 1))
             
             db.session.add_all([m1, m2, m3, m4, m5])
             
-            # Add dummy customer
             c1 = Customer(customer_name='John Doe', phone='9876543210', address='123 Main St, City')
             c2 = Customer(customer_name='Jane Smith', phone='1122334455', address='456 Oak Ave, Town')
             db.session.add_all([c1, c2])
             
             db.session.commit()
 
-# --- Routes ---
-
-# Helper decorator for login required
 from functools import wraps
 def login_required(f):
     @wraps(f)
@@ -103,7 +92,6 @@ def login_required(f):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function
-
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
@@ -139,7 +127,6 @@ def dashboard():
     low_stock = Medicine.query.filter(Medicine.quantity < 20).count()
     total_customers = Customer.query.count()
     
-    # Calculate total sales revenue
     sales = Sale.query.all()
     total_sales = sum([sale.total_price for sale in sales])
     
@@ -151,9 +138,6 @@ def dashboard():
                            total_customers=total_customers,
                            total_sales=total_sales,
                            recent_transactions=recent_transactions)
-
-
-# --- Medicine Routes ---
 
 @app.route('/medicines')
 @login_required
@@ -223,9 +207,6 @@ def delete_medicine(id):
         flash(f'Error deleting medicine: {str(e)}', 'danger')
     return redirect(url_for('medicines'))
 
-
-# --- Customer Routes ---
-
 @app.route('/customers')
 @login_required
 def customers():
@@ -249,9 +230,6 @@ def add_customer():
         
     return redirect(url_for('customers'))
 
-
-# --- Billing & Sales Routes ---
-
 @app.route('/billing', methods=['GET', 'POST'])
 @login_required
 def billing():
@@ -265,14 +243,12 @@ def billing():
             return redirect(url_for('billing'))
             
         try:
-            # Create a new Bill
             new_bill = Bill(customer_id=customer_id, total_amount=0)
             db.session.add(new_bill)
-            db.session.flush() # To get the bill_id
+            db.session.flush()
             
             total_amount = 0
             
-            # Process each medicine in the bill
             for med_id, qty_str in zip(medicine_ids, quantities):
                 if not med_id or not qty_str:
                     continue
@@ -286,10 +262,8 @@ def billing():
                     flash(f'Insufficient stock for {med.medicine_name}. Available: {med.quantity}', 'danger')
                     return redirect(url_for('billing'))
                 
-                # Update stock
                 med.quantity -= qty
                 
-                # Create Sale record
                 item_total = med.price * qty
                 total_amount += item_total
                 
@@ -328,6 +302,5 @@ def sales():
     return render_template('sales.html', sales=all_sales)
 
 if __name__ == '__main__':
-    # Initialize DB before running
     init_db()
     app.run(debug=True)
